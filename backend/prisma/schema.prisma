@@ -1,0 +1,28 @@
+// This file defines the shape of our database table
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// One row = one Bhagavad Gita verse
+model Verse {
+  id          Int      @id @default(autoincrement())
+  chapter     Int      // Chapter number (1 to 18)
+  verse       Int      // Verse number within the chapter
+  text        String   @db.Text  // Sanskrit transliteration
+  translation String   @db.Text  // Plain English translation
+  meaning     String   @db.Text  // Detailed explanation
+
+  createdAt   DateTime @default(now())
+
+  // No two rows can have the same chapter+verse combination
+  @@unique([chapter, verse])
+
+  // Index on chapter for faster filtering
+  @@index([chapter])
+}
